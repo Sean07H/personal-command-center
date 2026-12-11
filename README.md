@@ -27,7 +27,20 @@ All app records use this browser's local storage and do not sync between devices
 
 ## Not connected / future server work
 
-GitHub Pages is static hosting; it cannot securely run the backend needed for user accounts, shared database sync, secret API keys, live AI providers, web/academic search and citation retrieval, Google Calendar/Gmail, scheduled workflows, or real push notifications. The assistant remains in clearly labeled local-helper mode; research notes are user-authored; workflow runs only inspect local records. Do not put API keys or passwords in these static files.
+GitHub Pages is static hosting; it cannot securely run the backend needed for user accounts, shared database sync, secret API keys, live AI providers, web/academic search and citation retrieval, Google Calendar/Gmail, scheduled workflows, or real push notifications. Do not put provider API keys in the static files or frontend settings.
+
+## Optional secure AI connection (Cloudflare Worker)
+
+The app now includes a provider-neutral Worker adapter. GitHub Pages remains the mobile web front end; the Worker proxies chat requests to Gemini, OpenAI, or Anthropic. The provider keys are read only as Cloudflare runtime secrets and are never returned to the app. The app's separate personal passphrase is held in `sessionStorage` for the current browser tab and sent to the Worker for authorization. Use a long, unique passphrase and do not share it. This is a personal-use gate, not full user-account authentication.
+
+1. In GitHub's web UI, replace the deployed app with the files in this package and commit. This adds `worker.js`, `wrangler.toml`, and `package.json` alongside the static page.
+2. Create a free Cloudflare account on your iPhone, open **Workers & Pages → Create → Connect to Git**, and select this same repository and `main` branch. Use the repository root and deploy command `npx wrangler deploy`. Cloudflare's Git integration uses the included Wrangler config. The Worker source is `worker.js`.
+3. In that Worker, open **Settings → Variables and Secrets**. Add a plain-text runtime variable `APP_ORIGIN` with the exact origin of your Pages site, for example `https://your-github-name.github.io` (origin only; do not add `/personal-command-center/`). Add runtime secrets: `APP_PASSWORD` (a unique, random passphrase of at least 24 characters that you will enter in the app; no leading/trailing spaces) and `GEMINI_API_KEY` (create a key in [Google AI Studio](https://aistudio.google.com/apikey), then paste it only into Cloudflare's secret field). Add `OPENAI_API_KEY` or `ANTHROPIC_API_KEY` only if you later choose a provider with eligible credits/billing. Do not add provider keys as GitHub files or build-time variables.
+4. Copy the Worker URL ending in `.workers.dev`. In the app, open **Settings → AI & privacy**, enter the Worker URL, enter the same personal passphrase, choose Gemini, keep `gemini-4-hydrogen`, and tap **Test & save connection**.
+
+Cloudflare lists a Free Workers plan with up to 100,000 requests/day, subject to its limits [Cloudflare Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/). Google lists a free Gemini API tier for certain models, but eligibility, model availability, and quotas can change. Google says content submitted on its free tier may be used to improve its products; avoid sending sensitive or confidential information. See [Gemini API pricing and terms](https://ai.google.dev/gemini-api/docs/pricing). OpenAI and Anthropic API use generally requires paid credits or an eligible trial; selecting those providers does not make their usage free.
+
+The Worker accepts only the configured Pages origin and requires the passphrase, but it is not a replacement for a full account/authentication system. Anyone with both the Worker URL and passphrase could make requests from another client. Rotate the passphrase and provider keys if they are exposed. No requests are logged by this code, but external providers apply their own terms and retention rules.
 
 ## Image assets and attribution
 
