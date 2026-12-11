@@ -21,22 +21,36 @@ This app uses relative asset URLs and a scoped service worker so it can be hoste
 - Responsive Home, Assistant, Organizer/Tasks, Calendar, Research, Automation, Projects, AI Memory, and Settings sections.
 - Touch-first navigation and safe-area spacing; reference-inspired orange/dark style.
 - Browser-local task and calendar-event management, project CRUD, personal research notes, local memory controls, conversation history, home-card customization, manual local workflows, dark/light theme, and JSON backup/restore.
+- New AI privacy controls let you opt individual task, upcoming-event, project, and saved-memory categories into future Gemini prompts. All start off; memory sharing additionally requires local memory to be enabled. Gemini is read-only in this app: it may suggest changes, but it has no write tools.
+- Optional manual iCloud Calendar CalDAV sync through the Cloudflare Worker: choose one iCloud calendar, pull a rolling date range, and opt new/edited events into iCloud with a separate confirmation. Linked-event deletes also require confirmation. Remote writes use conditional ETags; recurring series remain read-only and are not expanded.
 - PWA manifest, Home Screen icons, static asset caching, and an app-shell offline fallback. Existing local data may remain available offline in the same browser. Live AI, online research, account services, and external integrations require a connection and are not implied to work offline.
 
-All app records use this browser's local storage and do not sync between devices or GitHub. Export backups from **Settings → Data**. Deleting website data can erase local records.
+Tasks, projects, memories, and other app records use this browser's local storage and do not sync between devices or GitHub. The selected iCloud calendar is the one opt-in exception and syncs manually when you initiate it. Export backups from **Settings → Data**. Deleting website data can erase local records and the local iCloud event cache.
 
 ## Not connected / future server work
 
 GitHub Pages is static hosting; it cannot securely run the backend needed for user accounts, shared database sync, secret API keys, live AI providers, web/academic search and citation retrieval, Google Calendar/Gmail, scheduled workflows, or real push notifications. Do not put provider API keys in the static files or frontend settings.
 
+**iCloud Calendar is supported through the secure Worker when configured.** The integration uses CalDAV over HTTPS, with Apple Account email and an app-specific password held only as Cloudflare Worker secrets. It offers manual pull sync plus confirmed create/edit/delete writes. It does not run in the background. Recurring series are shown at their original start date only and are read-only (occurrences are not expanded); sync imports a rolling range (90 days past, 365 days ahead). Local-only events remain independent unless you opt to write them to the selected iCloud calendar. Never enter an Apple password or app-specific password in the app, browser storage, GitHub, or chat.
+
 ## Optional secure AI connection (Cloudflare Worker)
 
 The app now includes a provider-neutral Worker adapter. GitHub Pages remains the mobile web front end; the Worker proxies chat requests to Gemini, OpenAI, or Anthropic. The provider keys are read only as Cloudflare runtime secrets and are never returned to the app. The app's separate personal passphrase is held in `sessionStorage` for the current browser tab and sent to the Worker for authorization. Use a long, unique passphrase and do not share it. This is a personal-use gate, not full user-account authentication.
 
-1. In GitHub's web UI, replace the deployed app with the files in this package and commit. This adds `worker.js`, `wrangler.toml`, and `package.json` alongside the static page.
+1. In GitHub's web UI, replace the deployed app with the files in this package and commit. Keep `worker.js`, `caldav.js`, `wrangler.toml`, and `package.json` together at the repository root alongside the static page.
 2. Create a free Cloudflare account on your iPhone, open **Workers & Pages → Create → Connect to Git**, and select this same repository and `main` branch. Use the repository root and deploy command `npx wrangler deploy`. Cloudflare's Git integration uses the included Wrangler config. The Worker source is `worker.js`.
-3. In that Worker, open **Settings → Variables and Secrets**. Add a plain-text runtime variable `APP_ORIGIN` with the exact origin of your Pages site, for example `https://your-github-name.github.io` (origin only; do not add `/personal-command-center/`). Add runtime secrets: `APP_PASSWORD` (a unique, random passphrase of at least 24 characters that you will enter in the app; no leading/trailing spaces) and `GEMINI_API_KEY` (create a key in [Google AI Studio](https://aistudio.google.com/apikey), then paste it only into Cloudflare's secret field). Add `OPENAI_API_KEY` or `ANTHROPIC_API_KEY` only if you later choose a provider with eligible credits/billing. Do not add provider keys as GitHub files or build-time variables.
+3. In that Worker, open **Settings → Variables and Secrets**. Add a plain-text runtime variable `APP_ORIGIN` with the exact origin of your Pages site, for example `https://your-github-name.github.io` (origin only; do not add `/personal-command-center/`). Add runtime secrets: `APP_PASSWORD` (a unique, random passphrase of at least 24 characters that you will enter in the app; no leading/trailing spaces) and, only if you have independently verified that your account is on an eligible no-cost tier and billing cannot incur charges, `GEMINI_API_KEY` (create a key in [Google AI Studio](https://aistudio.google.com/apikey), then paste it only into Cloudflare's secret field). Do not add paid-provider secrets or provider keys as GitHub files or build-time variables. The app blocks Claude/OpenAI requests unless you explicitly change the source; do not do so unless you later authorize paid use.
 4. Copy the Worker URL ending in `.workers.dev`. In the app, open **Settings → AI & privacy**, enter the Worker URL, enter the same personal passphrase, choose Gemini, keep `gemini-4-hydrogen`, and tap **Test & save connection**.
+
+### Enable iCloud Calendar (iPhone-friendly)
+
+1. In Safari, open [account.apple.com](https://account.apple.com), sign in, and go to **Sign-In and Security → App-Specific Passwords → Generate an app-specific password**. Apple requires two-factor authentication. Make a separate password for this app; do not use your normal Apple Account password.
+2. In Cloudflare, open **Workers & Pages → personal-command-center-ai → Settings → Variables and Secrets**. Add two **Secret** values (not plain-text variables): `ICLOUD_USERNAME` = your Apple Account email, and `ICLOUD_APP_PASSWORD` = the app-specific password you just generated. Do not place either secret in GitHub, the app, browser storage, a screenshot, or chat. Save and redeploy the Worker if Cloudflare does not automatically deploy after adding secrets.
+3. In Personal Command Center, go to **Settings → AI & privacy**, re-enter the Worker URL and `APP_PASSWORD`, and tap **Test & save connection**. This records approval for the Worker in the current browser tab only. Then open **Settings → Integrations → Check connection & load calendars**, select the calendar, and tap **Sync selected calendar now**.
+4. Sync imports events from the selected calendar from 90 days in the past through 365 days ahead. Changes made on iPhone appear in this app the next time you manually sync. When you create or edit an app event, the iCloud checkbox is on by default after a calendar is selected, but the app still asks for a separate confirmation before writing. Deleting a linked event also requires confirmation. Recurring series are read-only to avoid altering an entire series by mistake.
+5. To revoke access later, remove that app-specific password at [account.apple.com](https://account.apple.com) under **Sign-In and Security → App-Specific Passwords**, and remove the two iCloud secrets from Cloudflare. Apple can revoke all app-specific passwords if you change/reset your main Apple Account password.
+
+Apple’s guides: [Access iCloud Mail, Calendar, and Contacts in third-party apps](https://support.apple.com/en-us/121539) and [App-specific passwords](https://support.apple.com/en-us/102654). This CalDAV setup uses the app-specific-password path; Apple Account authorization is not currently built into this web app.
 
 Cloudflare lists a Free Workers plan with up to 100,000 requests/day, subject to its limits [Cloudflare Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/). Google lists a free Gemini API tier for certain models, but eligibility, model availability, and quotas can change. Google says content submitted on its free tier may be used to improve its products; avoid sending sensitive or confidential information. See [Gemini API pricing and terms](https://ai.google.dev/gemini-api/docs/pricing). OpenAI and Anthropic API use generally requires paid credits or an eligible trial; selecting those providers does not make their usage free.
 
@@ -52,6 +66,8 @@ The Worker accepts only the configured Pages origin and requires the passphrase,
 
 - `index.html` — entry point and PWA metadata
 - `styles.css` — responsive design and image-backed hero
-- `app.js` — screens, interactions, and local storage
+- `app.js` — screens, interactions, local storage, and calendar sync UI
+- `worker.js` — authenticated AI/calendar API endpoints
+- `caldav.js` — server-side iCloud CalDAV discovery, event reads, and conditional writes
 - `manifest.webmanifest`, `sw.js`, `icon*.png`, `icon.svg` — install/offline support
 - `osu-mark-reference.png`, `campus-photo.jpg` — image assets
