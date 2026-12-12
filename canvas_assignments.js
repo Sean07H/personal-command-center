@@ -105,8 +105,8 @@ async function searchAssignmentWeb(query, env) {
   return { results: (Array.isArray(data.results) ? data.results : []).slice(0, 5).map(x => ({ title: String(x.title || 'Source').slice(0, 240), url: typeof x.url === 'string' && x.url.startsWith('https://') ? x.url.slice(0, 1500) : '', content: String(x.content || '').slice(0, 900) })).filter(x => x.url && x.content) };
 }
 async function connect(body, env) {
-  const token = String(body.accessToken || '').trim(), expires = Date.parse(body.expiresAt || ''), nowMs = Date.now();
-  if (token.length < 20 || token.length > 2000 || /\s/.test(token)) throw new Error('Paste the complete Canvas access token.');
+  const token = String(body.accessToken || '').replace(/[\s\u200B-\u200D\u2060\uFEFF]/g, ''), expires = Date.parse(body.expiresAt || ''), nowMs = Date.now();
+  if (token.length < 20 || token.length > 2000) throw new Error(`The pasted token is only ${token.length} characters, which looks incomplete. Copy the whole token from Canvas and paste it again.`);
   if (!/^[\x21-\x7E]+$/.test(token)) throw new Error('The token contains hidden or non-standard characters. Copy it again from Canvas.');
   if (!Number.isFinite(expires) || expires <= nowMs || expires > nowMs + 30 * 86400000 + 5 * 60000) throw new Error('Choose a Canvas token expiration within the next 30 days.');
   await encryptionKey(env);
