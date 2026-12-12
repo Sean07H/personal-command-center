@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "devDependencies": {
-    "wrangler": "^4.0.0"
+    "wrangler": "^4.173.1"
   },
   "dependencies": {
     "@portable/web-push": "^0.2.0"
