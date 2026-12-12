@@ -117,6 +117,13 @@ export async function handleWeather(request, env, origin, path) {
       const body = await readJson(request), found = await subscriptionFor(body.endpoint, env);
       return json({ ok: true, subscribed: Boolean(found), preferences: found?.data.preferences || null, locationLabel: found?.data.location?.label || '' }, 200, origin);
     }
+    if (path === '/api/weather/push/summary' && request.method === 'POST') {
+      const body = await readJson(request), found = await subscriptionFor(body.endpoint, env);
+      if (!found) return json({ ok: true, subscribed: false, forecast: null }, 200, origin);
+      const data = await forecastFor(found.data.location), zone = data.timezone || found.data.location.timezone || 'UTC';
+      const today = localClock(zone).date, dayIndex = Math.max(0, (data.daily?.time || []).indexOf(today));
+      return json({ ok: true, subscribed: true, forecast: { date: today, high: data.daily?.temperature_2m_max?.[dayIndex] ?? null, low: data.daily?.temperature_2m_min?.[dayIndex] ?? null, rainProbability: data.daily?.precipitation_probability_max?.[dayIndex] ?? null, condition: weatherText(data.daily?.weather_code?.[dayIndex]) } }, 200, origin);
+    }
     if (path === '/api/weather/push/preferences' && request.method === 'POST') {
       const body = await readJson(request), found = await subscriptionFor(body.endpoint, env);
       if (!found) return json({ error: 'No saved weather alert subscription was found.' }, 404, origin);
