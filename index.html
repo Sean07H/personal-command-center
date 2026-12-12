@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https:; font-src 'self' data: https:; manifest-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https:; frame-src 'none'" />
   <meta name="theme-color" content="#090909" />
   <meta name="description" content="A personal command center for your plans, tasks, research, and projects." />
   <link rel="manifest" href="./manifest.webmanifest" />
@@ -42,18 +43,6 @@
     <div id="modalRoot"></div>
   </div>
   <div id="bootError" role="alert" style="display:none;position:fixed;z-index:9999;left:14px;right:14px;top:calc(14px + env(safe-area-inset-top,0px));padding:15px 17px;border:1px solid #a64d22;border-radius:13px;background:#21140f;color:#fff;font:14px/1.5 system-ui,sans-serif;box-shadow:0 10px 35px #000b"></div>
-  <script>
-    window.__ccShowBootError = function(message) {
-      const box = document.getElementById('bootError');
-      if (!box) return;
-      box.textContent = 'Command Center did not start. ' + message + ' Check that app.js and its imported files (dates.js, research-view.js, settings-view.js, integrations-view.js, and weather-view.js) are all present in the deployed site, then refresh. Your saved browser data has not been erased.';
-      box.style.display = 'block';
-    };
-    window.addEventListener('error', event => { if (!window.__CC_BOOTED__) window.__ccShowBootError(event.message || 'A startup script failed to load.'); }, true);
-    window.addEventListener('unhandledrejection', event => { if (!window.__CC_BOOTED__) window.__ccShowBootError(String(event.reason?.message || event.reason || 'A startup promise failed.')); });
-    window.addEventListener('load', () => setTimeout(() => { if (!window.__CC_BOOTED__) window.__ccShowBootError('The app script did not finish starting. If you recently updated the site, close and reopen the Home Screen app or clear its website data.'); }, 8000));
-  </script>
-  <script type="module" src="./app.js" onerror="window.__ccShowBootError?.('The app module or one of its imports could not be loaded.')"></script>
-  <script>if ('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));</script>
+  <script type="module" src="./boot.js"></script>
 </body>
 </html>

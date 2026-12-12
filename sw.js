@@ -1,6 +1,6 @@
-const CACHE='command-center-v31';
+const CACHE='command-center-v34';
 const ROOT=new URL('./',self.registration.scope);
-const ASSETS=['','index.html','styles.css','app.js','dates.js','research-view.js','settings-view.js','integrations-view.js','weather-view.js','manifest.webmanifest','icon.svg','icon-180.png','icon-192.png','icon-512.png','osu-mark-reference.png','campus-photo.jpg'].map(p=>new URL(p,ROOT).href);
+const ASSETS=['','index.html','styles.css','boot.js','app.js','storage.js','recurrence.js','dates.js','research-view.js','settings-view.js','integrations-view.js','weather-view.js','manifest.webmanifest','icon.svg','icon-180.png','icon-192.png','icon-512.png','osu-mark-reference.png','campus-photo.jpg'].map(p=>new URL(p,ROOT).href);
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
 self.addEventListener('push',event=>{let payload={};try{payload=event.data?event.data.json():{}}catch{payload={body:event.data?.text()||''}}const title=String(payload.title||'Weather alert').slice(0,100),options={body:String(payload.body||'A weather update is available.').slice(0,320),tag:String(payload.tag||'weather-alert').slice(0,100),icon:new URL('icon-192.png',ROOT).href,badge:new URL('icon-180.png',ROOT).href,data:{url:payload.url||ROOT.href},renotify:false};event.waitUntil(self.registration.showNotification(title,options))});
