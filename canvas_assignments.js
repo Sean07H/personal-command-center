@@ -40,8 +40,13 @@ async function requestCanvas(path, token) {
   if (url.origin !== new URL(API).origin || !url.pathname.startsWith('/api/v1/')) throw new Error('Invalid Canvas API path.');
   let response;
   try {
-    response = await fetch(url.href, { method: 'GET', headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' }, redirect: 'error', signal: AbortSignal.timeout(12000) });
-  } catch { throw new Error('Could not reach Canvas. Check the connection and try again.'); }
+    response = await fetch(url.href, { method: 'GET', headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' }, redirect: 'manual', signal: AbortSignal.timeout(12000) });
+  } catch (e) {
+    console.log('canvas fetch failed', e?.name, e?.message);
+    const why = e?.name === 'TimeoutError' ? 'timed out after 12 seconds' : String(e?.message || e?.name || 'network error').slice(0, 120);
+    throw new Error(`Could not reach Canvas (${why}).`);
+  }
+  if (response.status >= 300 && response.status < 400) throw new Error(`Canvas redirected the request (HTTP ${response.status}) to ${String(response.headers.get('Location') || 'another address').slice(0, 120)}.`);
   if (!response.ok) {
     if (response.status === 401 || response.status === 403) throw new Error(`Canvas rejected the API token (HTTP ${response.status}). Check that it is active and belongs to your FISD Canvas account.`);
     throw new Error(`Canvas API request failed (HTTP ${response.status}).`);
@@ -102,6 +107,7 @@ async function searchAssignmentWeb(query, env) {
 async function connect(body, env) {
   const token = String(body.accessToken || '').trim(), expires = Date.parse(body.expiresAt || ''), nowMs = Date.now();
   if (token.length < 20 || token.length > 2000 || /\s/.test(token)) throw new Error('Paste the complete Canvas access token.');
+  if (!/^[\x21-\x7E]+$/.test(token)) throw new Error('The token contains hidden or non-standard characters. Copy it again from Canvas.');
   if (!Number.isFinite(expires) || expires <= nowMs || expires > nowMs + 30 * 86400000 + 5 * 60000) throw new Error('Choose a Canvas token expiration within the next 30 days.');
   await encryptionKey(env);
   await requestCanvas('/users/self/profile', token); // Verify before persisting the secret.
