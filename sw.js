@@ -1,4 +1,4 @@
-const CACHE='command-center-v29';
+const CACHE='command-center-v30';
 const ROOT=new URL('./',self.registration.scope);
 const ASSETS=['','index.html','styles.css','app.js','dates.js','research-view.js','settings-view.js','integrations-view.js','weather-view.js','manifest.webmanifest','icon.svg','icon-180.png','icon-192.png','icon-512.png','osu-mark-reference.png','campus-photo.jpg'].map(p=>new URL(p,ROOT).href);
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));
