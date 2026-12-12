@@ -73,6 +73,19 @@ Cloudflare lists a Free Workers plan with up to 100,000 requests/day, subject to
 
 The Worker accepts only the configured Pages origin and requires the passphrase, but it is not a replacement for a full account/authentication system. Anyone with both the Worker URL and passphrase could make requests from another client. Rotate the passphrase and provider keys if they are exposed. No requests are logged by this code, but external providers apply their own terms and retention rules.
 
+## Optional background weather alerts
+
+Weather alerts are opt-in per browser/device. When you tap **Enable weather alerts**, the app asks for browser notification permission and device location, then stores the Web Push subscription details and rounded device coordinates encrypted in the Worker’s D1 database. The app offers near-term rain-probability alerts, urgent/severe active U.S. National Weather Service alerts, and a once-daily forecast push at your chosen local time. Background checks run from the existing five-minute Worker Cron trigger; a device/browser still needs working push delivery. No weather rule creates, edits, or reschedules calendar events. Use **Disable & delete saved data** to remove the encrypted record and unsubscribe this device. The browser’s own notification permission may also be revoked in OS/browser settings.
+
+This feature needs the existing `RESEARCH_DB` D1 binding, your existing `APP_ORIGIN` and `APP_PASSWORD`, and new Worker secrets. Open **Settings → AI & privacy** in the deployed app and re-authorize the Worker after setup. The exact `APP_ORIGIN` must match the Pages origin already used by the Worker (for a GitHub project site, it is the origin only, without the repository path).
+
+1. Deploy the updated package. In Cloudflare **D1 → personal-command-center-research → Console**, run `weather_schema.sql` once. This adds weather subscription and encrypted VAPID-key tables alongside the Research and integration tables; it does not replace them.
+2. Generate a random encryption secret locally and paste it only into Cloudflare as the Worker secret `WEATHER_ENCRYPTION_KEY`. Use at least 32 random characters (for example, `openssl rand -hex 32`). Keep a secure copy: losing or rotating this value without migrating existing rows makes old weather records unreadable; disable/delete the stored weather records before rotating it.
+3. Ensure the existing Worker has `APP_ORIGIN` set to the exact website origin and `APP_PASSWORD` set as a Worker secret. If needed, set `APP_ORIGIN` to the HTTPS origin only (for example, `https://your-name.github.io`)—no trailing slash or repository path. The Worker generates a VAPID key pair on its server the first time weather is configured, encrypts it with `WEATHER_ENCRYPTION_KEY`, and keeps it in D1. No VAPID private key needs to be generated in or copied through the browser.
+4. Redeploy the Worker. In the app, authorize the Worker again, open **Weather alerts**, and choose **Enable weather alerts**. Allow notifications and location. Rain, severe-weather, and daily forecast categories can be toggled independently once enabled; you can choose the morning time and rain-probability threshold.
+
+The Worker encrypts the subscription endpoint and its encryption keys, rounded coordinates, preferences, notification deduplication state, and its server-generated VAPID pair with AES-GCM before D1 storage; the row key for a subscription is a one-way digest of the endpoint. Keep `WEATHER_ENCRYPTION_KEY` and `APP_PASSWORD` private and out of GitHub, browser code, and chat. Location is not collected until the user opts in. Weather data uses [Open-Meteo](https://open-meteo.com/en/docs); official alerts are queried from [weather.gov](https://www.weather.gov/documentation/services-web-api). Forecast and push providers can have temporary outages, and delivery times are not guaranteed. iOS/iPadOS Web Push requires the site to be installed as a Home Screen web app; notification permission must be requested from the app. The UI includes a test notification and explicit deletion control.
+
 ## Connect Google Drive, Gmail, and Spotify
 
 These optional integrations use the existing Cloudflare Worker; OAuth refresh tokens and short-lived authorization state are encrypted with `INTEGRATION_ENCRYPTION_KEY` before storage in the existing `RESEARCH_DB` D1 database. One Google sign-in requests the limited Drive-file and Gmail-read-only scopes together; the OAuth consent screen will show both. It does not send or delete email, share/delete Drive files, or edit Spotify playlists. Gmail messages remain in Google; only query result metadata/snippets are displayed temporarily. If you explicitly choose **Summarize snippets with Gemini**, only the displayed sender/subject/date/snippets are sent to the already-configured Gemini Worker, and that summary is not saved.
@@ -105,7 +118,8 @@ Sources: [Google OAuth for web server apps](https://developers.google.com/identi
 - `index.html` — entry point and PWA metadata
 - `styles.css` — responsive design and image-backed hero
 - `app.js` — screens, interactions, local storage, and calendar sync UI
-- `worker.js` — authenticated AI/calendar API endpoints
+- `worker.js` — authenticated AI/calendar/weather API endpoints
+- `weather.js`, `weather_schema.sql` — encrypted weather alert storage and scheduled push checks
 - `caldav.js` — server-side iCloud CalDAV discovery, event reads, and conditional writes
 - `manifest.webmanifest`, `sw.js`, `icon*.png`, `icon.svg` — install/offline support
 - `osu-mark-reference.png`, `campus-photo.jpg` — image assets
