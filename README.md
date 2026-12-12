@@ -45,7 +45,8 @@ The app now includes a provider-neutral Worker adapter. GitHub Pages remains the
 1. In GitHub's web UI, replace the deployed app with the files in this package and commit. Keep `worker.js`, `caldav.js`, `wrangler.toml`, and `package.json` together at the repository root alongside the static page.
 2. Create a free Cloudflare account on your iPhone, open **Workers & Pages → Create → Connect to Git**, and select this same repository and `main` branch. Use the repository root and deploy command `npx wrangler deploy`. Cloudflare's Git integration uses the included Wrangler config. The Worker source is `worker.js`.
 3. In that Worker, open **Settings → Variables and Secrets**. Add a plain-text runtime variable `APP_ORIGIN` with the exact origin of your Pages site, for example `https://your-github-name.github.io` (origin only; do not add `/personal-command-center/`). Add runtime secrets: `APP_PASSWORD` (a unique, random passphrase of at least 24 characters that you will enter in the app; no leading/trailing spaces) and, only if you have independently verified that your account is on an eligible no-cost tier and billing cannot incur charges, `GEMINI_API_KEY` (create a key in [Google AI Studio](https://aistudio.google.com/apikey), then paste it only into Cloudflare's secret field). Do not add paid-provider secrets or provider keys as GitHub files or build-time variables. The app blocks Claude/OpenAI requests unless you explicitly change the source; do not do so unless you later authorize paid use.
-4. Copy the Worker URL ending in `.workers.dev`. In the app, open **Settings → AI & privacy**, enter the Worker URL, enter the same personal passphrase, choose Gemini, keep `gemini-4-hydrogen`, and tap **Test & save connection**.
+4. For the optional **Remember this device** feature, run `device_auth_schema.sql` once in **D1 → personal-command-center-research → Console**. It adds a table of per-device token hashes. Deploy the updated Worker after applying it.
+5. Copy the Worker URL ending in `.workers.dev`. In the app, open **Settings → AI & privacy**, enter the Worker URL and the same personal passphrase, choose Gemini, keep `gemini-4-hydrogen`, check **Remember this device**, and tap **Test & save connection**. The Worker returns a random device token once; the app saves it in this browser’s local storage, while D1 stores only its hash. It expires after one year. Use **Load / manage devices** to revoke saved tokens; to revoke tokens for other devices, reconnect with the master Worker passphrase. **Forget this device** revokes the current device token. Background weather push subscriptions are separate and continue unless disabled in Weather alerts.
 
 ### Enable asynchronous web research and cloud archive
 
@@ -120,6 +121,7 @@ Sources: [Google OAuth for web server apps](https://developers.google.com/identi
 - `app.js` — screens, interactions, local storage, and calendar sync UI
 - `worker.js` — authenticated AI/calendar/weather API endpoints
 - `weather.js`, `weather_schema.sql` — encrypted weather alert storage and scheduled push checks
+- `device_auth_schema.sql` — hashed, revocable per-device Worker tokens for optional persistent sign-in
 - `caldav.js` — server-side iCloud CalDAV discovery, event reads, and conditional writes
 - `manifest.webmanifest`, `sw.js`, `icon*.png`, `icon.svg` — install/offline support
 - `osu-mark-reference.png`, `campus-photo.jpg` — image assets
