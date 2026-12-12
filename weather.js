@@ -250,6 +250,28 @@ async function dispatchAndSave(row, payload, env) {
   const now = new Date().toISOString();
   await env.RESEARCH_DB.prepare('UPDATE weather_push_subscriptions SET payload_enc=?,updated_at=? WHERE id=?').bind(await seal(payload, env), now, row.id).run();
 }
+export async function runCanvasApiExpirySweep(env) {
+  if (!env.RESEARCH_DB || !env.WEATHER_ENCRYPTION_KEY || !env.APP_ORIGIN) return;
+  try {
+    const config = await env.RESEARCH_DB.prepare("SELECT expires_at,expiry_reminder_sent_for FROM canvas_api_config WHERE id='default'").first();
+    const expiry = Date.parse(config?.expires_at || ''), now = Date.now();
+    if (!Number.isFinite(expiry) || expiry <= now || expiry - now > 7 * 86400000 || config.expiry_reminder_sent_for === config.expires_at) return;
+    const rows = (await env.RESEARCH_DB.prepare('SELECT id,payload_enc FROM weather_push_subscriptions ORDER BY updated_at DESC LIMIT 25').all()).results || [];
+    let delivered = false;
+    for (const row of rows) {
+      try {
+        const payload = await openSeal(row.payload_enc, env);
+        if (!payload.subscription || !payload.reminders?.enabled) continue;
+        const days = Math.max(1, Math.ceil((expiry - now) / 86400000));
+        const result = await sendPush(payload.subscription, env, { title: 'Canvas token renewal reminder', body: `Your Canvas API token expires in about ${days} day${days===1?'':'s'}. Open Command Center → Settings → Integrations to replace it.`, tag: `canvas-token-expiry-${await digest(config.expires_at)}`, url: `${env.APP_ORIGIN}/?view=settings` });
+        if (result === 'gone') await env.RESEARCH_DB.prepare('DELETE FROM weather_push_subscriptions WHERE id=?').bind(row.id).run();
+        else delivered = true;
+      } catch {}
+    }
+    if (delivered) await env.RESEARCH_DB.prepare("UPDATE canvas_api_config SET expiry_reminder_sent_for=? WHERE id='default' AND expires_at=? AND (expiry_reminder_sent_for IS NULL OR expiry_reminder_sent_for<>?)").bind(config.expires_at, config.expires_at, config.expires_at).run();
+  } catch {}
+}
+
 export async function runWeatherAlertSweep(env) {
   if (!env.RESEARCH_DB || !env.WEATHER_ENCRYPTION_KEY) return;
   let rows;
