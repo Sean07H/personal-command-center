@@ -76,7 +76,15 @@ The Worker accepts only the configured Pages origin and requires the passphrase,
 
 ## Optional background weather alerts
 
-Weather alerts are opt-in per browser/device. When you tap **Enable weather alerts**, the app asks for browser notification permission and device location, then stores the Web Push subscription details and rounded device coordinates encrypted in the Worker’s D1 database. The Home screen weather shortcut displays today’s forecast high and daily rain probability for a subscribed device; tapping it opens alert controls. The app also offers near-term rain-probability alerts, urgent/severe active U.S. National Weather Service alerts, and a once-daily forecast push at your chosen local time. Background checks run from the existing five-minute Worker Cron trigger; a device/browser still needs working push delivery. No weather rule creates, edits, or reschedules calendar events. Use **Disable & delete saved data** to remove the encrypted record and unsubscribe this device. The browser’s own notification permission may also be revoked in OS/browser settings.
+Weather alerts are opt-in per browser/device. When you tap **Enable weather alerts**, the app asks for browser notification permission and device location, then stores the Web Push subscription details and rounded device coordinates encrypted in the Worker’s D1 database. The Home screen weather shortcut displays today’s forecast high and daily rain probability for a subscribed device; tapping it opens alert controls. The app also offers near-term rain-probability alerts, urgent/severe active U.S. National Weather Service alerts, and a once-daily forecast push at your chosen local time. Background checks run from the existing five-minute Worker Cron trigger; a device/browser still needs working push delivery. No weather rule creates, edits, or reschedules calendar events. Use **Disable & delete saved data** to remove the encrypted weather location record; a shared push subscription is kept if task/event reminders are still enabled. The browser’s own notification permission may also be revoked in OS/browser settings.
+
+### Background task, event, and briefing pushes
+
+In **Weather alerts → Task, event & morning briefing pushes**, separately opt in to due-task notifications, 30-minute timed-event notifications, and a morning briefing. The Worker receives an encrypted, per-device schedule snapshot containing only task/event IDs, titles, due/start times, timezone, and completion state; descriptions, notes, and other workspace records are excluded. This uses the existing VAPID key and push subscription. The app refreshes the snapshot when it opens and after local workspace changes while it is open. If you edit or delete a task/event while the app is closed, that change is not sent to the Worker until the next app open, so a stale push is possible. **Disable & delete synced schedule** removes that snapshot without disabling weather alerts. No notification edits a task or calendar event.
+
+Tasks with a due date but no explicit time send at **9:00 AM local time**. A specified task time takes precedence. Timed, non-recurring events send about 30 minutes before start; all-day and recurring events are skipped. The morning briefing includes today’s events and top tasks, plus forecast high/rain chance and a near-term rain warning if weather location alerts are enabled. It replaces the separate daily-forecast push on days when the briefing is enabled, to avoid duplicate morning forecast alerts. Background schedule checks run every five minutes, so timing is approximate.
+
+Task entry recognizes local natural-language dates such as “Remind me to call Mom Friday at 5”; a bare conversational hour like “at 5” is interpreted as 5 PM, and the parsed due date/time remains editable before saving. No task text is sent to an AI provider for parsing.
 
 This feature needs the existing `RESEARCH_DB` D1 binding, your existing `APP_ORIGIN` and `APP_PASSWORD`, and new Worker secrets. Open **Settings → AI & privacy** in the deployed app and re-authorize the Worker after setup. The exact `APP_ORIGIN` must match the Pages origin already used by the Worker (for a GitHub project site, it is the origin only, without the repository path).
 
@@ -118,9 +126,11 @@ Sources: [Google OAuth for web server apps](https://developers.google.com/identi
 
 - `index.html` — entry point and PWA metadata
 - `styles.css` — responsive design and image-backed hero
-- `app.js` — screens, interactions, local storage, and calendar sync UI
-- `worker.js` — authenticated AI/calendar/weather API endpoints
-- `weather.js`, `weather_schema.sql` — encrypted weather alert storage and scheduled push checks
+- `app.js` — app state, event handling, and shared local workspace logic
+- `weather-view.js`, `research-view.js`, `settings-view.js`, `integrations-view.js` — ES-module view renderers
+- `dates.js` — local natural-language task date/time parsing
+- `worker.js` — authenticated AI/calendar/weather/reminder API endpoints
+- `weather.js`, `reminder_rules.js`, `push_rules.js`, `weather_schema.sql` — encrypted push storage and scheduled weather/task/event/briefing checks
 - `device_auth_schema.sql` — hashed, revocable per-device Worker tokens for optional persistent sign-in
 - `caldav.js` — server-side iCloud CalDAV discovery, event reads, and conditional writes
 - `manifest.webmanifest`, `sw.js`, `icon*.png`, `icon.svg` — install/offline support
