@@ -60,3 +60,5 @@ body.light .global-result{background:#fff;color:#171817;border-color:#d8d9d6}bod
 .manual-assignment-list{grid-template-columns:minmax(0,1fr);width:100%}.manual-assignment-list>.assignment-work-card{width:100%;min-width:0}
 .assignment-draft-review{margin:14px 0;padding:11px;border:1px solid #2c3030;border-radius:9px;background:#121414}.assignment-draft-review summary{cursor:pointer;font-size:11px;font-weight:700;color:#ff945d}.assignment-draft-review .form-field{margin-top:12px}.assignment-export-actions{flex-wrap:wrap;gap:10px}
 .settings-tabs{flex-wrap:wrap;overflow:visible}.mobile-nav .nav-item{flex:1 1 0;min-width:0;padding:6px 2px;font-size:8px}.mobile-nav .nav-item>span:last-of-type{max-width:100%;white-space:normal;line-height:1.05;text-align:center}.mobile-nav .nav-icon{width:20px}
+
+.campus-explore-cta{display:inline-flex;align-items:center;gap:7px;margin-top:10px;padding:8px 12px;border-color:#8e421d;background:#15110fed;color:#ff9b62;font-size:11px;text-decoration:none}.campus-explore-cta:hover{border-color:var(--orange);background:#26180f}
