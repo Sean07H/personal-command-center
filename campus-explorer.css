@@ -20,3 +20,29 @@
 @media(max-width:370px){.identity{width:180px}.identity img{width:30px}.identity strong{font-size:14px}.identity small{font-size:9px}.actions button{width:32px!important}}
 #root .navcard{right:88px;top:88px;bottom:auto;max-height:calc(100dvh - 190px);overflow:auto;background:#151a21f5}.navcard~.daylight{display:none}.update-link{display:block;text-align:center;padding:10px;color:white;background:#ce4900;border-radius:9px;font-weight:700}.boot-scene{position:absolute;inset:0;background:#adb7aa url(./campus-photo.jpg) center/cover}.boot-panel,.boot-options{position:absolute;left:22px;top:22px;padding:14px 18px;background:white;box-shadow:var(--elev);color:#24272b;border-radius:14px;display:flex;align-items:center;gap:14px}.boot-panel img{width:60px}.boot-panel b{font-size:19px;letter-spacing:-.6px}.boot-panel p{font-size:12px;color:#51585d}.boot-panel progress{display:block;width:194px;height:5px;margin-top:5px;accent-color:var(--accent)}.boot-options{top:auto;bottom:25px;background:#161a21;color:white;flex-wrap:wrap;max-width:calc(100vw - 42px)}
 @media(pointer:coarse),(max-width:780px){[data-mode=walk] .daylight,[data-mode=fly] .daylight,[data-mode=walk] .tools,[data-mode=fly] .tools,[data-mode=tour] .tools,[data-mode=tour] .daylight{display:none}#root .navcard{right:60px;left:12px;top:auto;bottom:94px;max-height:48dvh}#root .navcard:has(+.chooser){display:none}#root .chooser{z-index:32}.boot-panel{left:12px;top:12px;max-width:94vw}.boot-panel progress{max-width:51vw}}
+
+/* Keep the return-to-app link reachable on compact touch layouts. */
+@media(max-width:780px){
+  #root .identity{width:220px}
+  #root .identity img{width:34px;height:32px}
+  #root .identity div{padding-left:7px}
+  #root .identity strong{font-size:13px}
+  #root .identity small{display:none}
+  #root .identity a:last-child{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;margin-left:auto;padding:0}
+}
+@media(max-width:370px){
+  #root .identity{width:180px;padding:6px 7px;gap:5px}
+  #root .identity img{width:28px;height:28px}
+  #root .identity div{padding-left:6px}
+  #root .identity strong{font-size:12px}
+  #root .identity a:last-child{flex-basis:26px;width:26px;height:26px}
+}
+@media(max-height:570px){
+  #root .identity{display:flex;width:190px;height:42px;padding:4px 7px;gap:5px}
+  #root .identity img{width:27px;height:27px}
+  #root .identity div{padding-left:6px}
+  #root .identity strong{font-size:12px}
+  #root .identity small{display:none}
+  #root .identity a:last-child{display:grid;place-items:center;flex:0 0 26px;width:26px;height:26px;padding:0}
+  #root .lookup{top:calc(var(--pad) + 48px)}
+}
