@@ -1,0 +1,516 @@
+{
+  "scope": {
+    "modifiedOriginalFiles": [
+      "campus-explorer.js",
+      "sw.js"
+    ],
+    "explorerHtmlAndCspByteUnchanged": true,
+    "originalFilesUnchanged": 53
+  },
+  "orderedCheckpoints": [
+    {
+      "step": 1,
+      "passed": true,
+      "qualities": [
+        "low",
+        "medium",
+        "high"
+      ]
+    },
+    {
+      "step": 2,
+      "passed": true,
+      "qualities": [
+        "low",
+        "medium",
+        "high"
+      ]
+    },
+    {
+      "step": 3,
+      "passed": true,
+      "qualities": [
+        "low",
+        "medium",
+        "high"
+      ]
+    },
+    {
+      "step": 4,
+      "passed": true,
+      "qualities": [
+        "low",
+        "medium",
+        "high"
+      ]
+    },
+    {
+      "step": 5,
+      "passed": true,
+      "qualities": [
+        "low",
+        "medium",
+        "high"
+      ]
+    },
+    {
+      "step": 6,
+      "passed": true,
+      "qualities": [
+        "low",
+        "medium",
+        "high"
+      ]
+    },
+    {
+      "step": 7,
+      "passed": true,
+      "qualities": [
+        "low",
+        "medium",
+        "high"
+      ]
+    },
+    {
+      "step": 8,
+      "passed": true,
+      "qualities": [
+        "low",
+        "medium",
+        "high"
+      ]
+    }
+  ],
+  "finalRendering": {
+    "step": 8,
+    "samples": [
+      {
+        "quality": "low",
+        "revision": "187",
+        "environment": 0.024,
+        "waterReflection": 0.062,
+        "sameEnvironment": true,
+        "toneMapping": 4,
+        "features": {
+          "composer": false,
+          "ao": false,
+          "aoResolution": null,
+          "depthReused": false,
+          "samples": 0,
+          "aa": "original renderer",
+          "surfaceTextures": 22,
+          "microDetail": false,
+          "bloom": false,
+          "bloomThreshold": null,
+          "cascades": 0,
+          "cascadeMaps": [],
+          "terrainShaderPreserved": true,
+          "treeWindPreserved": true,
+          "planar": null,
+          "hazeDensity": 0.0004,
+          "treeVariation": {
+            "count": 11245,
+            "palettes": 4,
+            "minHeight": 0.7700057223378463,
+            "maxHeight": 1.21999360197442
+          },
+          "colorGrade": false,
+          "outputPasses": 0,
+          "waterTrianglesCorrected": 76
+        },
+        "occlusion": null
+      },
+      {
+        "quality": "medium",
+        "revision": "187",
+        "environment": 0.024,
+        "waterReflection": 0.062,
+        "sameEnvironment": true,
+        "toneMapping": 4,
+        "features": {
+          "composer": true,
+          "ao": true,
+          "aoResolution": [
+            432,
+            304
+          ],
+          "depthReused": true,
+          "samples": 0,
+          "aa": "FXAA",
+          "surfaceTextures": 22,
+          "microDetail": true,
+          "bloom": false,
+          "bloomThreshold": 1.8,
+          "cascades": 2,
+          "cascadeMaps": [
+            1024,
+            1024
+          ],
+          "terrainShaderPreserved": true,
+          "treeWindPreserved": true,
+          "planar": null,
+          "hazeDensity": 0.0004,
+          "treeVariation": {
+            "count": 11245,
+            "palettes": 4,
+            "minHeight": 0.7700057223378463,
+            "maxHeight": 1.21999360197442
+          },
+          "colorGrade": true,
+          "outputPasses": 1,
+          "waterTrianglesCorrected": 76
+        },
+        "occlusion": {
+          "minHalfFloat": 14720,
+          "maxHalfFloat": 15360
+        }
+      },
+      {
+        "quality": "high",
+        "revision": "187",
+        "environment": 0.024,
+        "waterReflection": 0.062,
+        "sameEnvironment": true,
+        "toneMapping": 4,
+        "features": {
+          "composer": true,
+          "ao": true,
+          "aoResolution": [
+            528,
+            371
+          ],
+          "depthReused": true,
+          "samples": 4,
+          "aa": "MSAA",
+          "surfaceTextures": 22,
+          "microDetail": true,
+          "bloom": false,
+          "bloomThreshold": 1.8,
+          "cascades": 3,
+          "cascadeMaps": [
+            2048,
+            2048,
+            2048
+          ],
+          "terrainShaderPreserved": true,
+          "treeWindPreserved": true,
+          "planar": {
+            "surfaces": 4,
+            "active": null,
+            "updates": 0,
+            "resolution": 768
+          },
+          "hazeDensity": 0.0004,
+          "treeVariation": {
+            "count": 11245,
+            "palettes": 4,
+            "minHeight": 0.7700057223378463,
+            "maxHeight": 1.21999360197442
+          },
+          "colorGrade": true,
+          "outputPasses": 1,
+          "waterTrianglesCorrected": 76
+        },
+        "occlusion": {
+          "minHalfFloat": 14449,
+          "maxHalfFloat": 15360
+        }
+      }
+    ],
+    "night": {
+      "intensity": 5.5,
+      "waterReflection": 0.012,
+      "features": {
+        "composer": true,
+        "ao": true,
+        "aoResolution": [
+          528,
+          371
+        ],
+        "depthReused": true,
+        "samples": 4,
+        "aa": "MSAA",
+        "surfaceTextures": 22,
+        "microDetail": true,
+        "bloom": true,
+        "bloomThreshold": 1.8,
+        "cascades": 3,
+        "cascadeMaps": [
+          2048,
+          2048,
+          2048
+        ],
+        "terrainShaderPreserved": true,
+        "treeWindPreserved": true,
+        "planar": {
+          "surfaces": 4,
+          "active": "Theta Pond",
+          "updates": 1,
+          "resolution": 768
+        },
+        "hazeDensity": 0.00034,
+        "treeVariation": {
+          "count": 11245,
+          "palettes": 4,
+          "minHeight": 0.7700057223378463,
+          "maxHeight": 1.21999360197442
+        },
+        "colorGrade": true,
+        "outputPasses": 1,
+        "waterTrianglesCorrected": 76
+      },
+      "extraction": {
+        "litPixels": 624,
+        "maxHalfFloat": 17330,
+        "coverage": 0.007869249394673124
+      }
+    },
+    "waterProbe": {
+      "active": "Theta Pond",
+      "mirrorBelow": true,
+      "obliqueProjection": true,
+      "minHalfFloat": 6331,
+      "maxHalfFloat": 18235,
+      "width": 768,
+      "visibleReflectionPixels": 23986
+    },
+    "weatherProbe": [
+      {
+        "weather": "clear",
+        "density": 0.0004,
+        "rain": false
+      },
+      {
+        "weather": "cloudy",
+        "density": 0.00055,
+        "rain": false
+      },
+      {
+        "weather": "rain",
+        "density": 0.0008,
+        "rain": true
+      },
+      {
+        "weather": "fog",
+        "density": 0.0032,
+        "rain": false
+      }
+    ],
+    "gradingProbe": {
+      "meanDelta": 0.4460360082304527,
+      "changedChannels": 827301,
+      "maxDelta": 32
+    },
+    "buildings": 1639,
+    "treeCount": 11245,
+    "renderCalls": 1,
+    "errors": [],
+    "violations": [],
+    "scripts": [
+      "http://localhost:4174/campus/campus-explorer.js",
+      "http://localhost:4174/campus/campus-route-handoff.js",
+      "http://localhost:4174/campus/campus-explorer-shortcuts.js",
+      "http://localhost:4174/campus/storage.js",
+      "http://localhost:4174/campus/explorer-controls.js",
+      "http://localhost:4174/campus/architecture.js",
+      "http://localhost:4174/campus/campus-realism.js",
+      "http://localhost:4174/campus/campus-three.js",
+      "http://localhost:4174/campus/campus-three-addons.js",
+      "http://localhost:4174/campus/campus-water.js",
+      "http://localhost:4174/campus/campus-three-compat.js"
+    ]
+  },
+  "featureMobileAndCacheRegression": {
+    "browser": "Chromium, software WebGL2 (SwiftShader)",
+    "desktop": {
+      "searchAndSelect": true,
+      "modes": [
+        "orbit",
+        "walk",
+        "fly",
+        "tour"
+      ],
+      "featureChecks": {
+        "walking": 456.70464142531256,
+        "driving": 1367.8044871357072,
+        "grounds": [
+          {
+            "ground": "vector",
+            "imagery": false
+          },
+          {
+            "ground": "satellite",
+            "imagery": true
+          },
+          {
+            "ground": "realistic",
+            "imagery": true
+          }
+        ],
+        "seasons": [
+          {
+            "season": "spring",
+            "color": [
+              0.72,
+              0.97,
+              0.85
+            ]
+          },
+          {
+            "season": "summer",
+            "color": [
+              0.54,
+              0.78,
+              0.66
+            ]
+          },
+          {
+            "season": "autumn",
+            "color": [
+              2.2,
+              0.57,
+              0.21
+            ]
+          },
+          {
+            "season": "winter",
+            "color": [
+              0.55,
+              0.45,
+              0.36
+            ]
+          }
+        ],
+        "treesOff": true,
+        "buildingsOff": true,
+        "shadowToggle": true,
+        "projectionUpdates": true,
+        "screenshot": true,
+        "tierCycle": [
+          {
+            "quality": "high",
+            "composer": true,
+            "cascades": 3,
+            "planar": true
+          },
+          {
+            "quality": "low",
+            "composer": false,
+            "cascades": 0,
+            "planar": false
+          },
+          {
+            "quality": "medium",
+            "composer": true,
+            "cascades": 2,
+            "planar": false
+          },
+          {
+            "quality": "low",
+            "composer": false,
+            "cascades": 0,
+            "planar": false
+          }
+        ],
+        "sameEngine": true,
+        "revision": "187",
+        "treeCount": 11245
+      },
+      "mockGeolocation": true,
+      "timeSlider": "10:00 PM",
+      "savedPlace": "Library regression test",
+      "pondCloseup": {
+        "surfaces": 4,
+        "active": "Theta Pond",
+        "updates": 1,
+        "resolution": 768
+      }
+    },
+    "mobile": {
+      "initial": {
+        "quality": "low",
+        "composer": false,
+        "ao": false,
+        "aoResolution": null,
+        "depthReused": false,
+        "samples": 0,
+        "aa": "original renderer",
+        "surfaceTextures": 22,
+        "microDetail": false,
+        "bloom": false,
+        "bloomThreshold": null,
+        "cascades": 0,
+        "cascadeMaps": [],
+        "terrainShaderPreserved": true,
+        "treeWindPreserved": true,
+        "planar": null,
+        "hazeDensity": 0.00093,
+        "treeVariation": {
+          "count": 11245,
+          "palettes": 4,
+          "minHeight": 0.7700057223378463,
+          "maxHeight": 1.21999360197442
+        },
+        "colorGrade": false,
+        "outputPasses": 0,
+        "waterTrianglesCorrected": 76,
+        "horizontalOverflow": false
+      },
+      "touchMovement": true,
+      "landscape": {
+        "aspect": 2.164102564102564,
+        "expected": 2.164102564102564,
+        "horizontalOverflow": false
+      }
+    },
+    "cache": {
+      "upgrade": {
+        "keys": [
+          "command-center-v58-campus-realism-r187"
+        ],
+        "precached": [
+          [
+            "campus-realism.js",
+            true
+          ],
+          [
+            "campus-water.js",
+            true
+          ],
+          [
+            "campus-three.js",
+            true
+          ],
+          [
+            "campus-three-compat.js",
+            true
+          ],
+          [
+            "campus-three-addons.js",
+            true
+          ]
+        ],
+        "newBundle": true
+      },
+      "offline": {
+        "running": true,
+        "revision": "187",
+        "buildings": 1639
+      }
+    },
+    "errors": []
+  },
+  "addonProvenance": {
+    "version": "three@0.187.0",
+    "coreEngineModulesBundled": 0,
+    "coreImport": "./campus-three.js",
+    "license": "THREE-LICENSE.txt"
+  },
+  "unverified": [
+    "Physical phone frame rates",
+    "Safari/iOS",
+    "Firefox",
+    "Real GPS permissions",
+    "Unrelated backend integrations"
+  ]
+}
